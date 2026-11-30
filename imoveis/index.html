@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Imóveis · APIS-IA</title>
+  <meta name="description" content="Viu um imóvel nos nossos vídeos? Toque nele e receba as informações pelo WhatsApp.">
+  <meta name="theme-color" content="#F6F3EE">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F6F3EE; --card: #FFFFFF; --line: #E4DED5; --text: #1B1917; --muted: #6E665E;
+      --accent: #1B1917; --chip: #ECE6DC; --wa: #1f8f52; --hl: #D9B26F;
+      --serif: "Fraunces", Georgia, serif; --sans: "Manrope", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; line-height: 1.5; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+
+    header { padding: 20px 0 6px; }
+    .brand { font-weight: 800; letter-spacing: .05em; font-size: 14px; }
+    h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(30px, 7vw, 44px); line-height: 1.05; margin: 14px 0 8px; }
+    .lead { margin: 0; color: var(--muted); max-width: 560px; }
+
+    /* City filter: sticky so it stays reachable while scrolling */
+    .filters { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 14px 0 12px; margin-top: 10px; border-bottom: 1px solid var(--line); }
+    .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { flex: none; border: 1px solid var(--line); background: var(--chip); color: var(--text); font: 600 15px var(--sans); padding: 10px 16px; border-radius: 999px; cursor: pointer; min-height: 44px; }
+    .chip small { color: var(--muted); font-weight: 600; margin-left: 4px; }
+    .chip[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .chip[aria-pressed="true"] small { color: rgba(255,255,255,.7); }
+    .chip:focus-visible, .btn:focus-visible, .vid:focus-visible { outline: 3px solid var(--hl); outline-offset: 2px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; padding: 18px 0 8px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; scroll-margin-top: 90px; transition: box-shadow .3s; }
+    .card.hl { box-shadow: 0 0 0 3px var(--hl); }
+    .hero { position: relative; aspect-ratio: 4 / 5; background: #ddd; }
+    .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tag { position: absolute; left: 12px; top: 12px; background: rgba(27,25,23,.78); color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; }
+    .code { position: absolute; right: 12px; top: 12px; background: #fff; color: var(--text); font-size: 12px; font-weight: 800; letter-spacing: .12em; padding: 6px 10px; border-radius: 999px; }
+    .body { padding: 16px 16px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .body h2 { font-family: var(--serif); font-weight: 600; font-size: 25px; line-height: 1.1; margin: 0; }
+    .where { color: var(--muted); font-size: 14px; margin: -4px 0 0; }
+    .facts { margin: 0; font-size: 15px; }
+    .price { font-size: 15px; }
+    .price b { font-weight: 800; }
+
+    .vids-label { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+    .vids { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .vid { position: relative; aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; border: 2px solid transparent; padding: 0; background: #000; cursor: pointer; }
+    .vid img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .9; }
+    .vid span { position: absolute; left: 6px; bottom: 6px; background: rgba(0,0,0,.7); color: #fff; font: 800 11px var(--sans); padding: 3px 7px; border-radius: 6px; }
+    .vid[aria-pressed="true"] { border-color: var(--hl); }
+    .vid[aria-pressed="true"] img { opacity: 1; }
+
+    .btn { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; font-weight: 800; font-size: 16px; padding: 15px 18px; border-radius: 999px; background: var(--wa); color: #fff; min-height: 52px; }
+    .empty { color: var(--muted); padding: 30px 0; }
+
+    footer { color: var(--muted); font-size: 13px; padding: 26px 0 40px; border-top: 1px solid var(--line); margin-top: 26px; }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <div class="brand">APIS-IA · IMÓVEIS</div>
+    <h1>Viu um imóvel nos nossos vídeos?</h1>
+    <p class="lead">Toque no prédio e fale com a gente pelo WhatsApp. Se lembrar qual vídeo viu, toque nele antes.</p>
+  </header>
+
+  <nav class="filters" aria-label="Filtrar por cidade">
+    <div class="wrap chips" id="chips"></div>
+  </nav>
+
+  <main class="wrap">
+    <div class="grid" id="grid" aria-live="polite"></div>
+  </main>
+
+  <footer class="wrap">
+    Conteúdo independente feito a partir do material divulgado pelas incorporadoras. Imagens meramente ilustrativas; preços e condições sujeitos a alteração.
+  </footer>
+
+  <!-- One entry per building, newest first. Video codes match the code shown on each video's end card. -->
+  <script id="data" type="application/json">
+  {
+    "whatsapp": "5541988895200",
+    "buildings": [
+      {
+        "code": "ENS", "name": "House Enseada da Barra", "developer": "HOUSE inc.",
+        "neighbourhood": "Barra", "city": "Salvador", "state": "BA",
+        "facts": "Studios e quarto e sala · frente mar", "price": "R$ 309.900",
+        "cover": "img/ens-capa.jpg",
+        "videos": [
+          { "code": "ENS-A", "title": "Entre o Farol e o Porto", "thumb": "img/ens-a.jpg" },
+          { "code": "ENS-B", "title": "Um dia frente mar", "thumb": "img/ens-b.jpg" },
+          { "code": "ENS-C", "title": "29,30 m² frente mar", "thumb": "img/ens-c.jpg" }
+        ]
+      },
+      {
+        "code": "ZIO", "name": "Zion Santos Andrade", "developer": "Martelli Construções",
+        "neighbourhood": "Centro", "city": "Curitiba", "state": "PR",
+        "facts": "Studios e 1 quarto · 20 a 36 m²", "price": null,
+        "cover": "img/zio-capa.jpg",
+        "videos": [
+          { "code": "ZIO-A", "title": "O casarão e a torre", "thumb": "img/zio-a.jpg" },
+          { "code": "ZIO-B", "title": "Sobe comigo", "thumb": "img/zio-b.jpg" },
+          { "code": "ZIO-C", "title": "Cabe a vida?", "thumb": "img/zio-c.jpg" }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <script>
+  (function () {
+    var D = JSON.parse(document.getElementById('data').textContent);
+    var params = new URLSearchParams(location.search);
+    // ?cidade=salvador preselects a city; ?v=ENS-A (or ?v=ENS) highlights a building and preselects the video.
+    var city = norm(params.get('cidade') || '');
+    var want = (params.get('v') || '').toUpperCase();
+    var chosen = {}; // building code -> video code the visitor tapped
+
+    function norm(s) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); }
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+    var cities = [];
+    D.buildings.forEach(function (b) { if (cities.indexOf(b.city) < 0) cities.push(b.city); });
+    if (city && !cities.some(function (c) { return norm(c) === city; })) city = '';
+
+    if (want) {
+      D.buildings.forEach(function (b) {
+        if (want === b.code || b.videos.some(function (v) { return v.code === want; })) {
+          if (want !== b.code) chosen[b.code] = want;
+        }
+      });
+    }
+
+    function waLink(b) {
+      var ref = chosen[b.code] || b.code;
+      var msg = 'Oi! Quero informações sobre o ' + b.name + ' (' + b.neighbourhood + ', ' + b.city + '). Ref: ' + ref;
+      return 'https://wa.me/' + D.whatsapp + '?text=' + encodeURIComponent(msg);
+    }
+
+    function renderChips() {
+      var all = [{ label: 'Todos', key: '', n: D.buildings.length }].concat(cities.map(function (c) {
+        return { label: c, key: norm(c), n: D.buildings.filter(function (b) { return b.city === c; }).length };
+      }));
+      document.getElementById('chips').innerHTML = all.map(function (c) {
+        return '<button class="chip" type="button" data-city="' + esc(c.key) + '" aria-pressed="' + (c.key === city) + '">' + esc(c.label) + '<small>' + c.n + '</small></button>';
+      }).join('');
+    }
+
+    function renderGrid() {
+      var list = D.buildings.filter(function (b) { return !city || norm(b.city) === city; });
+      var g = document.getElementById('grid');
+      if (!list.length) { g.innerHTML = '<p class="empty">Nenhum imóvel nesta cidade ainda.</p>'; return; }
+      g.innerHTML = list.map(function (b) {
+        var hl = want && (want === b.code || chosen[b.code]) ? ' hl' : '';
+        return '<article class="card' + hl + '" id="b-' + esc(b.code) + '">' +
+          '<div class="hero"><img src="' + esc(b.cover) + '" alt="' + esc(b.name) + '" loading="lazy">' +
+            '<span class="tag">' + esc(b.city) + '</span><span class="code">' + esc(b.code) + '</span></div>' +
+          '<div class="body">' +
+            '<h2>' + esc(b.name) + '</h2>' +
+            '<p class="where">' + esc(b.neighbourhood + ', ' + b.city + ' · ' + b.developer) + '</p>' +
+            '<p class="facts">' + esc(b.facts) + '</p>' +
+            (b.price ? '<div class="price">a partir de <b>' + esc(b.price) + '</b></div>' : '') +
+            '<div class="vids-label">Qual vídeo você viu?</div>' +
+            '<div class="vids">' + b.videos.map(function (v) {
+              return '<button class="vid" type="button" data-b="' + esc(b.code) + '" data-v="' + esc(v.code) + '" aria-pressed="' + (chosen[b.code] === v.code) + '" aria-label="' + esc(v.title) + '">' +
+                '<img src="' + esc(v.thumb) + '" alt="" loading="lazy"><span>' + esc(v.code.split('-')[1]) + '</span></button>';
+            }).join('') + '</div>' +
+            '<a class="btn" data-b="' + esc(b.code) + '" href="' + esc(waLink(b)) + '" target="_blank" rel="noopener">' +
+              '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.6-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>' +
+              'Quero informações</a>' +
+          '</div></article>';
+      }).join('');
+    }
+
+    function syncUrl() {
+      var p = new URLSearchParams(location.search);
+      if (city) p.set('cidade', city); else p.delete('cidade');
+      var q = p.toString();
+      history.replaceState(null, '', location.pathname + (q ? '?' + q : ''));
+    }
+
+    document.getElementById('chips').addEventListener('click', function (e) {
+      var btn = e.target.closest('.chip');
+      if (!btn) return;
+      city = btn.getAttribute('data-city');
+      renderChips(); renderGrid(); syncUrl();
+    });
+    document.getElementById('grid').addEventListener('click', function (e) {
+      var v = e.target.closest('.vid');
+      if (!v) return;
+      var b = v.getAttribute('data-b'), code = v.getAttribute('data-v');
+      chosen[b] = chosen[b] === code ? undefined : code;
+      var card = document.getElementById('b-' + b);
+      card.querySelectorAll('.vid').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-v') === chosen[b])); });
+      var building = D.buildings.filter(function (x) { return x.code === b; })[0];
+      card.querySelector('.btn').href = waLink(building);
+    });
+
+    renderChips(); renderGrid();
+    if (want) {
+      var el = document.querySelector('.card.hl');
+      if (el) setTimeout(function () { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 200);
+    }
+  })();
+  </script>
+</body>
+</html>
