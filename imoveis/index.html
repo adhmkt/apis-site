@@ -4,26 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <title>Imóveis · APIS-IA</title>
+  <title>ReelState · Imóveis em vídeo</title>
   <meta name="description" content="Viu um imóvel nos nossos vídeos? Toque nele e receba as informações pelo WhatsApp.">
   <meta name="theme-color" content="#F6F3EE">
+  <link rel="icon" href="/imoveis/img/reelstate-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #F6F3EE; --card: #FFFFFF; --line: #E4DED5; --text: #1B1917; --muted: #6E665E;
-      --accent: #1B1917; --chip: #ECE6DC; --wa: #1f8f52; --hl: #D9B26F;
-      --serif: "Fraunces", Georgia, serif; --sans: "Manrope", system-ui, sans-serif;
+      --bg: #F6F3EE; --card: #FFFFFF; --line: #E4DED5; --text: #14202E; --navy: #012754; --muted: #6E665E;
+      --accent: #012754; --chip: #ECE6DC; --wa: #1f8f52; --hl: #D9B26F;
+      --serif: "Manrope", system-ui, sans-serif; --sans: "Manrope", system-ui, sans-serif;
     }
     * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
     body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; line-height: 1.5; }
     .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
 
-    header { padding: 20px 0 6px; }
-    .brand { font-weight: 800; letter-spacing: .05em; font-size: 14px; }
-    h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(30px, 7vw, 44px); line-height: 1.05; margin: 14px 0 8px; }
+    header.wrap { padding-top: 28px; padding-bottom: 6px; }
+    .brand { display: block; line-height: 0; }
+    .brand img { display: block; height: 38px; width: auto; }
+    h1 { font-family: var(--serif); font-weight: 800; letter-spacing: -.02em; color: var(--navy); font-size: clamp(30px, 7vw, 44px); line-height: 1.05; margin: 14px 0 8px; }
     .lead { margin: 0; color: var(--muted); max-width: 560px; }
 
     /* City filter: sticky so it stays reachable while scrolling */
@@ -41,10 +43,10 @@
     .card.hl { box-shadow: 0 0 0 3px var(--hl); }
     .hero { position: relative; aspect-ratio: 4 / 5; background: #ddd; }
     .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-    .tag { position: absolute; left: 12px; top: 12px; background: rgba(27,25,23,.78); color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; }
+    .tag { position: absolute; left: 12px; top: 12px; background: rgba(1,39,84,.85); color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; }
     .code { position: absolute; right: 12px; top: 12px; background: #fff; color: var(--text); font-size: 12px; font-weight: 800; letter-spacing: .12em; padding: 6px 10px; border-radius: 999px; }
     .body { padding: 16px 16px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-    .body h2 { font-family: var(--serif); font-weight: 600; font-size: 25px; line-height: 1.1; margin: 0; }
+    .body h2 { font-family: var(--serif); font-weight: 800; letter-spacing: -.01em; color: var(--navy); font-size: 23px; line-height: 1.1; margin: 0; }
     .where { color: var(--muted); font-size: 14px; margin: -4px 0 0; }
     .facts { margin: 0; font-size: 15px; }
     .price { font-size: 15px; }
@@ -66,7 +68,7 @@
 </head>
 <body>
   <header class="wrap">
-    <div class="brand">APIS-IA · IMÓVEIS</div>
+    <a class="brand" href="/imoveis/" aria-label="ReelState"><img src="/imoveis/img/reelstate.png" alt="ReelState" width="185" height="38"></a>
     <h1>Viu um imóvel nos nossos vídeos?</h1>
     <p class="lead">Toque no prédio e fale com a gente pelo WhatsApp. Se lembrar qual vídeo viu, toque nele antes.</p>
   </header>
@@ -80,7 +82,7 @@
   </main>
 
   <footer class="wrap">
-    Conteúdo independente feito a partir do material divulgado pelas incorporadoras. Imagens meramente ilustrativas; preços e condições sujeitos a alteração.
+    ReelState, um serviço da <a href="https://www.apis-ia.com/" style="color:inherit">APIS-IA</a>. Conteúdo independente feito a partir do material divulgado pelas incorporadoras. Imagens meramente ilustrativas; preços e condições sujeitos a alteração.
   </footer>
 
   <!-- One entry per building, newest first. Video codes match the code shown on each video's end card. -->
