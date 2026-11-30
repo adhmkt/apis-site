@@ -1,3 +1,7 @@
 # Internal, local only (the repo is public): client video source and the video playbook
 video/
 VIDEO-PLAYBOOK.md
+
+# Secrets (Supabase, Upstash, STATS_KEY): local only; production values live in Vercel env vars
+.env
+.env.*

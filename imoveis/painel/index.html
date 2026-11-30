@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Painel · ReelState</title>
+  <link rel="icon" href="/imoveis/img/reelstate-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg: #F6F3EE; --card: #fff; --line: #E4DED5; --text: #14202E; --muted: #6E665E; --navy: #012754; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 "Manrope", system-ui, sans-serif; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 24px 16px 48px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    header img { height: 30px; display: block; }
+    h1 { font-size: 22px; font-weight: 800; color: var(--navy); margin: 22px 0 4px; }
+    p.note { color: var(--muted); margin: 0 0 18px; font-size: 14px; }
+    .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0 24px; }
+    .tile { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+    .tile b { display: block; font-size: 28px; font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; }
+    .tile span { color: var(--muted); font-size: 13px; }
+    h2 { font-size: 16px; font-weight: 800; margin: 26px 0 10px; }
+    .tbl { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+    td.n, th.n { text-align: right; }
+    tr.b td { background: #FAF8F4; font-weight: 800; }
+    tr:last-child td { border-bottom: 0; }
+    form { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+    input { flex: 1; min-width: 200px; font: inherit; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+    button { font: 800 15px "Manrope", sans-serif; padding: 12px 18px; border: 0; border-radius: 10px; background: var(--navy); color: #fff; cursor: pointer; min-height: 44px; }
+    button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+    .err { color: #b3261e; margin-top: 10px; }
+    @media (max-width: 560px) { .tiles { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <img src="/imoveis/img/reelstate.png" alt="ReelState" width="146" height="30">
+      <button class="ghost" id="out" type="button" hidden>Sair</button>
+    </header>
+    <h1>Painel de cliques</h1>
+    <p class="note">Visitas à página e cliques para contato, por empreendimento e por vídeo. Um clique mostra que a pessoa abriu o WhatsApp do anunciante, não que a conversa aconteceu.</p>
+
+    <form id="login" hidden>
+      <input id="key" type="password" placeholder="Chave do painel" autocomplete="current-password" required>
+      <button type="submit">Entrar</button>
+    </form>
+    <div class="err" id="err" role="alert"></div>
+    <div id="out-area"></div>
+  </div>
+
+  <script>
+  (function () {
+    var KEY = 'rs-stats-key';
+    var get = function () { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
+    var set = function (v) { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch (e) {} };
+    var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var n = function (x) { return (x || 0).toLocaleString('pt-BR'); };
+    var pct = function (c, v) { return v ? Math.round((c / v) * 100) + '%' : '–'; };
+    var form = document.getElementById('login'), err = document.getElementById('err'), area = document.getElementById('out-area'), out = document.getElementById('out');
+
+    function load(key) {
+      err.textContent = '';
+      fetch('/api/stats', { headers: { 'x-stats-key': key }, cache: 'no-store' }).then(function (r) {
+        if (r.status === 401) { set(''); form.hidden = false; out.hidden = true; throw new Error('Chave incorreta.'); }
+        return r.json().then(function (j) { if (!r.ok) throw new Error('Contador indisponível: ' + (j.error || r.status)); return j; });
+      }).then(function (s) { set(key); form.hidden = true; out.hidden = false; render(s); })
+        .catch(function (e) { err.textContent = e.message; });
+    }
+
+    function render(s) {
+      var t = s.total || {}, cc = s.click.code, vc = s.view.code, cb = s.click.building;
+      var html = '<div class="tiles">' +
+        '<div class="tile"><b>' + n(t.view) + '</b><span>visitas à página</span></div>' +
+        '<div class="tile"><b>' + n(t.click) + '</b><span>cliques para contato</span></div>' +
+        '<div class="tile"><b>' + pct(t.click, t.view) + '</b><span>visita → clique</span></div></div>';
+      html += '<h2>Por empreendimento e vídeo</h2><div class="tbl"><table><thead><tr><th>Código</th><th>Nome</th><th class="n">Visitas pelo link</th><th class="n">Cliques</th></tr></thead><tbody>';
+      s.buildings.forEach(function (b) {
+        html += '<tr class="b"><td>' + esc(b.code) + '</td><td>' + esc(b.name) + ' · ' + esc(b.city) + '</td><td class="n">' + n(vc[b.code]) + '</td><td class="n">' + n(cb[b.code]) + '</td></tr>';
+        b.videos.forEach(function (v) {
+          html += '<tr><td>' + esc(v.code) + '</td><td>' + esc(v.title) + '</td><td class="n">' + n(vc[v.code]) + '</td><td class="n">' + n(cc[v.code]) + '</td></tr>';
+        });
+      });
+      html += '<tr><td>PAGE</td><td>Visitas sem código (link da bio)</td><td class="n">' + n(vc.PAGE) + '</td><td class="n">–</td></tr></tbody></table></div>';
+      html += '<p class="note" style="margin-top:8px">Na linha do empreendimento, os cliques incluem todos os vídeos e os cliques sem vídeo marcado.</p>';
+      html += '<h2>Últimos dias</h2><div class="tbl"><table><thead><tr><th>Dia</th><th class="n">Visitas</th><th class="n">Cliques</th><th>Cliques por código</th></tr></thead><tbody>';
+      s.days.slice().reverse().forEach(function (d) {
+        var v = 0, c = 0, parts = [];
+        Object.keys(d.counts).forEach(function (k) {
+          var x = d.counts[k];
+          if (k.indexOf('view:') === 0) v += x;
+          if (k.indexOf('click:') === 0) { c += x; parts.push(esc(k.slice(6)) + ' ' + x); }
+        });
+        html += '<tr><td>' + esc(d.day.split('-').reverse().join('/')) + '</td><td class="n">' + n(v) + '</td><td class="n">' + n(c) + '</td><td>' + (parts.join(' · ') || '–') + '</td></tr>';
+      });
+      if (!s.days.length) html += '<tr><td colspan="4">Nenhum registro ainda.</td></tr>';
+      area.innerHTML = html + '</tbody></table></div>';
+    }
+
+    form.addEventListener('submit', function (e) { e.preventDefault(); load(document.getElementById('key').value.trim()); });
+    out.addEventListener('click', function () { set(''); area.innerHTML = ''; out.hidden = true; form.hidden = false; });
+    var k = get();
+    if (k) load(k); else form.hidden = false;
+  })();
+  </script>
+</body>
+</html>
